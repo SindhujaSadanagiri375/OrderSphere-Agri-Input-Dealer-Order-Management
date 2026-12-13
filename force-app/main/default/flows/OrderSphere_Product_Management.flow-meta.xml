@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+>
+    <apiVersion>67.0</apiVersion>
+    <dynamicChoiceSets>
+        <name>Product_Category_Choices</name>
+        <dataType>Picklist</dataType>
+        <displayField xsi:nil="true" />
+        <object xsi:nil="true" />
+        <picklistField>Product_Category__c</picklistField>
+        <picklistObject>Product2</picklistObject>
+    </dynamicChoiceSets>
+    <environments>Default</environments>
+    <interviewLabel>OrderSphere Product Management</interviewLabel>
+    <label>OrderSphere Product Management</label>
+    <processType>Flow</processType>
+    <recordCreates>
+        <name>Create_Product</name>
+        <label>Create Product</label>
+        <locationX>420</locationX>
+        <locationY>300</locationY>
+        <connector>
+            <targetReference>Product_Registration_Success</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Product_Save_Error</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>Name</field>
+            <value>
+                <elementReference>Product_Name</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>ProductCode</field>
+            <value>
+                <elementReference>Product_Code</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>StockKeepingUnit</field>
+            <value>
+                <elementReference>Product_SKU</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Product_Category__c</field>
+            <value>
+                <elementReference>Product_Category</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <elementReference>Product_Description</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>IsActive</field>
+            <value>
+                <elementReference>Product_Is_Active</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Product2</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <screens>
+        <name>Product_Information</name>
+        <label>Product Information</label>
+        <locationX>420</locationX>
+        <locationY>140</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>true</allowPause>
+        <connector>
+            <targetReference>Create_Product</targetReference>
+        </connector>
+        <fields>
+            <name>Product_Information_Instructions</name>
+            <fieldText
+      >Enter the product details. Product Category uses the existing OrderSphere product categories.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Product_Name</name>
+            <dataType>String</dataType>
+            <fieldText>Product Name</fieldText>
+            <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn
+      >UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>Product_Code</name>
+            <dataType>String</dataType>
+            <fieldText>Product Code</fieldText>
+            <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn
+      >UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>Product_SKU</name>
+            <dataType>String</dataType>
+            <fieldText>SKU</fieldText>
+            <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn
+      >UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>Product_Category</name>
+            <choiceReferences>Product_Category_Choices</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Product Category</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <inputsOnNextNavToAssocScrn
+      >UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>Product_Description</name>
+            <fieldText>Description</fieldText>
+            <fieldType>LargeTextArea</fieldType>
+            <inputsOnNextNavToAssocScrn
+      >UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>Product_Is_Active</name>
+            <dataType>Boolean</dataType>
+            <defaultValue>
+                <booleanValue>true</booleanValue>
+            </defaultValue>
+            <fieldText>Active</fieldText>
+            <fieldType>InputField</fieldType>
+            <inputsOnNextNavToAssocScrn
+      >UseStoredValues</inputsOnNextNavToAssocScrn>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Product_Save_Error</name>
+        <label>Product Registration Error</label>
+        <locationX>700</locationX>
+        <locationY>300</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Product_Save_Error_Message</name>
+            <fieldText
+      >The product could not be saved. Please review the information or contact your administrator. Error details: {!$Flow.FaultMessage}</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Product_Registration_Success</name>
+        <label>Product Registration Complete</label>
+        <locationX>420</locationX>
+        <locationY>460</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Product_Registration_Success_Message</name>
+            <fieldText
+      >Product registration completed successfully. Registered product: {!Product_Name}.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <start>
+        <locationX>420</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Product_Information</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+</Flow>

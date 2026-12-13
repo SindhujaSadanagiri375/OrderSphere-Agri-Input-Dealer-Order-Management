@@ -1,0 +1,14 @@
+# List files or directories below to ignore them when running prettier
+# More information: https://prettier.io/docs/en/ignore.html
+#
+
+**/staticresources/**
+.localdevserver
+.sfdx
+.sf
+.vscode
+
+coverage/
+force-app/main/default/permissionsets/OrderSphere_Dealer_Registration_Access.permissionset-meta.xml
+force-app/main/default/permissionsets/OrderSphere_Order_Management_Access.permissionset-meta.xml
+force-app/main/default/permissionsets/OrderSphere_Product_Management_Access.permissionset-meta.xml

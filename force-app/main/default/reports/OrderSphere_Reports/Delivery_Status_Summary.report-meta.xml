@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>FK_NAME</field>
+    </columns>
+    <columns>
+        <field>Delivery__c.Dispatch_Date__c</field>
+    </columns>
+    <columns>
+        <field>Delivery__c.Expected_Date__c</field>
+    </columns>
+    <description>Deliveries grouped by their current status.</description>
+    <folderName>OrderSphere_Reports</folderName>
+    <format>Summary</format>
+    <groupingsDown>
+        <field>Delivery__c.Delivery_Status__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Delivery Status Summary</name>
+    <reportType>CustomEntity$Delivery__c@Delivery__c.Order__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+</Report>

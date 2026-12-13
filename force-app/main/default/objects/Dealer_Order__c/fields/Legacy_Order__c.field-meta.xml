@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Legacy_Order__c</fullName>
+    <deleteConstraint>Restrict</deleteConstraint>
+    <label>Legacy Order</label>
+    <referenceTo>Order__c</referenceTo>
+    <relationshipLabel>OrderSphere Dealer Orders</relationshipLabel>
+    <relationshipName>OrderSphere_Dealer_Orders</relationshipName>
+    <type>Lookup</type>
+</CustomField>

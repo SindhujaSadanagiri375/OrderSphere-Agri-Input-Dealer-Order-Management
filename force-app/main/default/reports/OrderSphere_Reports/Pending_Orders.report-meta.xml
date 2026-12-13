@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>FK_NAME</field>
+    </columns>
+    <columns>
+        <field>Dealer_Order__c.Order_Date__c</field>
+    </columns>
+    <columns>
+        <field>Dealer_Order__c.Total_Amount__c</field>
+    </columns>
+    <filter>
+        <criteriaItems>
+            <column>Dealer_Order__c.Status__c</column>
+            <operator>equals</operator>
+            <value>Pending Approval</value>
+        </criteriaItems>
+    </filter>
+    <description>Dealer orders currently awaiting approval.</description>
+    <folderName>OrderSphere_Reports</folderName>
+    <format>Summary</format>
+    <groupingsDown>
+        <field>Dealer_Order__c.Status__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Pending Orders</name>
+    <reportType
+  >CustomEntity$Dealer_Order__c@Dealer_Order__c.Dealer__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+</Report>

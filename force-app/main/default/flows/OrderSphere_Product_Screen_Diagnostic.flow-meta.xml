@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+>
+    <apiVersion>67.0</apiVersion>
+    <environments>Default</environments>
+    <interviewLabel>OrderSphere Product Screen Diagnostic</interviewLabel>
+    <label>OrderSphere Product Screen Diagnostic</label>
+    <processType>Flow</processType>
+    <screens>
+        <name>Product_Information_Diagnostic</name>
+        <label>Product Information Diagnostic</label>
+        <locationX>420</locationX>
+        <locationY>140</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>false</allowFinish>
+        <allowPause>true</allowPause>
+        <connector>
+            <targetReference>Diagnostic_Complete</targetReference>
+        </connector>
+        <fields>
+            <name>Product_Information_Instructions</name>
+            <fieldText
+      >Enter product details to test standard Flow screen navigation. This diagnostic does not save records.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Product_Name</name>
+            <dataType>String</dataType>
+            <fieldText>Product Name</fieldText>
+            <fieldType>InputField</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Diagnostic_Complete</name>
+        <label>Diagnostic Complete</label>
+        <locationX>420</locationX>
+        <locationY>300</locationY>
+        <allowFinish>true</allowFinish>
+        <fields>
+            <name>Diagnostic_Complete_Message</name>
+            <fieldText
+      >Screen navigation test complete. No records were created.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <start>
+        <locationX>420</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Product_Information_Diagnostic</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+</Flow>

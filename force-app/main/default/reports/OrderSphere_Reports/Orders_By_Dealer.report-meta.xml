@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>Dealer_Order__c.Order_Date__c</field>
+    </columns>
+    <columns>
+        <field>Dealer_Order__c.Status__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Dealer_Order__c.Total_Amount__c</field>
+    </columns>
+    <description
+  >Dealer orders grouped by the linked dealer account.</description>
+    <folderName>OrderSphere_Reports</folderName>
+    <format>Summary</format>
+    <groupingsDown>
+        <field>FK_NAME</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Orders by Dealer</name>
+    <reportType
+  >CustomEntity$Dealer_Order__c@Dealer_Order__c.Dealer__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+</Report>

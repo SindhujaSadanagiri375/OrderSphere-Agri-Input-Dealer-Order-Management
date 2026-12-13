@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>FK_NAME</field>
+    </columns>
+    <columns>
+        <field>Inventory__c.Warehouse__c</field>
+    </columns>
+    <columns>
+        <field>Inventory__c.Available_Quantity__c</field>
+    </columns>
+    <columns>
+        <field>Inventory__c.Reorder_Level__c</field>
+    </columns>
+    <description
+  >Inventory balances with linked product names and categories.</description>
+    <folderName>OrderSphere_Reports</folderName>
+    <format>Tabular</format>
+    <name>Product and Inventory Overview</name>
+    <reportType>CustomEntity$Inventory__c@Inventory__c.Product__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+</Report>

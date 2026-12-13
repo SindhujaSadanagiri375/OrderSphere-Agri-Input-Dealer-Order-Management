@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+>
+    <apiVersion>67.0</apiVersion>
+    <dynamicChoiceSets>
+        <name>Delivery_Choices</name>
+        <dataType>String</dataType>
+        <displayField>Name</displayField>
+        <object>Delivery__c</object>
+        <valueField>Id</valueField>
+    </dynamicChoiceSets>
+    <dynamicChoiceSets>
+        <name>Delivery_Status_Choices</name>
+        <dataType>Picklist</dataType>
+        <displayField xsi:nil="true" />
+        <object xsi:nil="true" />
+        <picklistField>Delivery_Status__c</picklistField>
+        <picklistObject>Delivery__c</picklistObject>
+    </dynamicChoiceSets>
+    <decisions>
+        <name>Check_Selected_Delivery</name>
+        <label>Check Selected Delivery</label>
+        <locationX>400</locationX>
+        <locationY>220</locationY>
+        <defaultConnector>
+            <targetReference>Selected_Delivery_Not_Found</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Delivery Not Found</defaultConnectorLabel>
+        <rules>
+            <name>Delivery_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference
+        >Get_Selected_Delivery.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Delivery_Status_Screen</targetReference>
+            </connector>
+            <label>Delivery Found</label>
+        </rules>
+    </decisions>
+    <interviewLabel
+  >OrderSphere Delivery Status Update {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>OrderSphere Delivery Status Update</label>
+    <processType>Flow</processType>
+    <recordLookups>
+        <name>Get_Selected_Delivery</name>
+        <label>Get Selected Delivery</label>
+        <locationX>400</locationX>
+        <locationY>180</locationY>
+        <connector>
+            <targetReference>Check_Selected_Delivery</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Delivery_Lookup_Error</targetReference>
+        </faultConnector>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Selected_Delivery</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Delivery__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_Delivery_Status</name>
+        <label>Update Delivery Status</label>
+        <locationX>400</locationX>
+        <locationY>380</locationY>
+        <connector>
+            <targetReference>Delivery_Status_Updated</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Delivery_Status_Update_Error</targetReference>
+        </faultConnector>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Get_Selected_Delivery.Id</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Delivery_Status__c</field>
+            <value>
+                <elementReference>New_Delivery_Status</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Delivery__c</object>
+    </recordUpdates>
+    <screens>
+        <name>Delivery_Selection</name>
+        <label>Select Delivery</label>
+        <locationX>400</locationX>
+        <locationY>80</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>false</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Get_Selected_Delivery</targetReference>
+        </connector>
+        <fields>
+            <name>Delivery_Update_Instructions</name>
+            <fieldText
+      >Select an existing delivery to update only its delivery status.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Selected_Delivery</name>
+            <choiceReferences>Delivery_Choices</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Delivery</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Update_Delivery_Status_Screen</name>
+        <label>Update Delivery Status</label>
+        <locationX>400</locationX>
+        <locationY>300</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>false</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Update_Delivery_Status</targetReference>
+        </connector>
+        <fields>
+            <name>Current_Delivery_Details</name>
+            <fieldText
+      >Delivery {!Get_Selected_Delivery.Name}; Order ID: {!Get_Selected_Delivery.Order__c}; dispatch date: {!Get_Selected_Delivery.Dispatch_Date__c}; expected date: {!Get_Selected_Delivery.Expected_Date__c}; current status: {!Get_Selected_Delivery.Delivery_Status__c}.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>New_Delivery_Status</name>
+            <choiceReferences>Delivery_Status_Choices</choiceReferences>
+            <dataType>String</dataType>
+            <defaultValue>
+                <elementReference
+        >Get_Selected_Delivery.Delivery_Status__c</elementReference>
+            </defaultValue>
+            <fieldText>New Delivery Status</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Selected_Delivery_Not_Found</name>
+        <label>Delivery Not Found</label>
+        <locationX>720</locationX>
+        <locationY>220</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Selected_Delivery_Not_Found_Message</name>
+            <fieldText
+      >The selected delivery could not be found. No record was updated. Close this flow and select an existing delivery.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Delivery_Lookup_Error</name>
+        <label>Delivery Lookup Error</label>
+        <locationX>720</locationX>
+        <locationY>300</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Delivery_Lookup_Error_Message</name>
+            <fieldText
+      >The selected delivery could not be loaded. No record was updated. Error details: {!$Flow.FaultMessage}</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Delivery_Status_Update_Error</name>
+        <label>Delivery Status Update Error</label>
+        <locationX>720</locationX>
+        <locationY>380</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Delivery_Status_Update_Error_Message</name>
+            <fieldText
+      >The delivery status could not be updated. Error details: {!$Flow.FaultMessage}</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Delivery_Status_Updated</name>
+        <label>Delivery Status Updated</label>
+        <locationX>400</locationX>
+        <locationY>460</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Delivery_Status_Updated_Message</name>
+            <fieldText
+      >Delivery {!Get_Selected_Delivery.Name} status was updated to {!New_Delivery_Status}.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <start>
+        <locationX>400</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Delivery_Selection</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+</Flow>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>CUST_NAME</field>
+    </columns>
+    <columns>
+        <field>FK_NAME</field>
+    </columns>
+    <columns>
+        <field>Payment__c.Payment_Date__c</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Payment__c.Payment_Amount__c</field>
+    </columns>
+    <filter>
+        <criteriaItems>
+            <column>Payment__c.Payment_Status__c</column>
+            <operator>equals</operator>
+            <value>Pending</value>
+        </criteriaItems>
+    </filter>
+    <description>Payments awaiting settlement.</description>
+    <folderName>OrderSphere_Reports</folderName>
+    <format>Summary</format>
+    <groupingsDown>
+        <field>Payment__c.Payment_Status__c</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Pending Payments</name>
+    <reportType
+  >CustomEntity$Payment__c@Payment__c.OrderSphere_Dealer_Order__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+</Report>

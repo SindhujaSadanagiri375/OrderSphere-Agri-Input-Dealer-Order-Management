@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <enableReports>true</enableReports>
+    <label>Dealer Order</label>
+    <nameField>
+        <displayFormat>ORD-{0000}</displayFormat>
+        <label>Dealer Order Number</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Dealer Orders</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>

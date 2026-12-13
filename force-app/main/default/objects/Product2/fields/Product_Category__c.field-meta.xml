@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Product_Category__c</fullName>
+    <label>Product Category</label>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value><fullName>Seeds</fullName><default>false</default><label
+        >Seeds</label></value>
+            <value><fullName>Fertilizers</fullName><default
+        >false</default><label>Fertilizers</label></value>
+            <value><fullName>Pesticides</fullName><default>false</default><label
+        >Pesticides</label></value>
+            <value><fullName>Farming Equipment</fullName><default
+        >false</default><label>Farming Equipment</label></value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

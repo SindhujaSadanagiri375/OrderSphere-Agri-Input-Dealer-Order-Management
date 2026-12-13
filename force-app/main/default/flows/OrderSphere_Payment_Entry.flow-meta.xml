@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+>
+    <apiVersion>67.0</apiVersion>
+    <dynamicChoiceSets>
+        <name>Dealer_Order_Choices</name>
+        <dataType>String</dataType>
+        <displayField>Name</displayField>
+        <object>Dealer_Order__c</object>
+        <valueField>Id</valueField>
+    </dynamicChoiceSets>
+    <dynamicChoiceSets>
+        <name>Payment_Method_Choices</name>
+        <dataType>Picklist</dataType>
+        <displayField xsi:nil="true" />
+        <object xsi:nil="true" />
+        <picklistField>Payment_Method__c</picklistField>
+        <picklistObject>Payment__c</picklistObject>
+    </dynamicChoiceSets>
+    <dynamicChoiceSets>
+        <name>Payment_Mode_Choices</name>
+        <dataType>Picklist</dataType>
+        <displayField xsi:nil="true" />
+        <object xsi:nil="true" />
+        <picklistField>Payment_Mode__c</picklistField>
+        <picklistObject>Payment__c</picklistObject>
+    </dynamicChoiceSets>
+    <decisions>
+        <name>Check_Selected_Order</name>
+        <label>Check Selected Dealer Order</label>
+        <locationX>400</locationX>
+        <locationY>220</locationY>
+        <defaultConnector>
+            <targetReference>Selected_Order_Not_Found</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Dealer Order Not Found</defaultConnectorLabel>
+        <rules>
+            <name>Dealer_Order_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference
+        >Get_Selected_Dealer_Order.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Payment_Details</targetReference>
+            </connector>
+            <label>Dealer Order Found</label>
+        </rules>
+    </decisions>
+    <interviewLabel
+  >OrderSphere Payment Entry {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>OrderSphere Payment Entry</label>
+    <processType>Flow</processType>
+    <recordLookups>
+        <name>Get_Selected_Dealer_Order</name>
+        <label>Get Selected Dealer Order</label>
+        <locationX>400</locationX>
+        <locationY>180</locationY>
+        <connector>
+            <targetReference>Check_Selected_Order</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Payment_Order_Lookup_Error</targetReference>
+        </faultConnector>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Selected_Dealer_Order</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Dealer_Order__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordCreates>
+        <name>Create_Payment</name>
+        <label>Create Payment</label>
+        <locationX>400</locationX>
+        <locationY>460</locationY>
+        <connector>
+            <targetReference>Payment_Entry_Success</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Payment_Save_Error</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>OrderSphere_Dealer_Order__c</field>
+            <value>
+                <elementReference
+        >Get_Selected_Dealer_Order.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Order__c</field>
+            <value>
+                <elementReference
+        >Get_Selected_Dealer_Order.Legacy_Order__c</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Payment_Amount__c</field>
+            <value>
+                <elementReference>Payment_Amount</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Payment_Date__c</field>
+            <value>
+                <elementReference>Payment_Date</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Payment_Method__c</field>
+            <value>
+                <elementReference>Payment_Method</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Payment_Mode__c</field>
+            <value>
+                <elementReference>Payment_Mode</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Payment_Status__c</field>
+            <value>
+                <stringValue>Pending</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Transaction_Reference__c</field>
+            <value>
+                <elementReference>Transaction_Reference</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Payment__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <screens>
+        <name>Dealer_Order_Selection</name>
+        <label>Select Dealer Order</label>
+        <locationX>400</locationX>
+        <locationY>80</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>false</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Get_Selected_Dealer_Order</targetReference>
+        </connector>
+        <fields>
+            <name>Payment_Entry_Instructions</name>
+            <fieldText
+      >Select the OrderSphere dealer order this payment belongs to. Payment status starts as Pending.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Selected_Dealer_Order</name>
+            <choiceReferences>Dealer_Order_Choices</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Dealer Order</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Payment_Details</name>
+        <label>Enter Payment Details</label>
+        <locationX>400</locationX>
+        <locationY>300</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>false</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Create_Payment</targetReference>
+        </connector>
+        <fields>
+            <name>Selected_Order_Details</name>
+            <fieldText
+      >Dealer order: {!Get_Selected_Dealer_Order.Name}. Status: {!Get_Selected_Dealer_Order.Status__c}. Order date: {!Get_Selected_Dealer_Order.Order_Date__c}. Total amount: {!Get_Selected_Dealer_Order.Total_Amount__c}. Linked legacy order: {!Get_Selected_Dealer_Order.Legacy_Order__c}.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Payment_Amount</name>
+            <dataType>Number</dataType>
+            <fieldText>Payment Amount</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+            <scale>2</scale>
+            <validationRule>
+                <errorMessage
+        >Payment amount must be greater than zero.</errorMessage>
+                <formulaExpression>{!Payment_Amount} &gt; 0</formulaExpression>
+            </validationRule>
+        </fields>
+        <fields>
+            <name>Payment_Date</name>
+            <dataType>Date</dataType>
+            <defaultValue>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </defaultValue>
+            <fieldText>Payment Date</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+            <validationRule>
+                <errorMessage
+        >Payment date cannot be in the future.</errorMessage>
+                <formulaExpression
+        >{!Payment_Date} &lt;= TODAY()</formulaExpression>
+            </validationRule>
+        </fields>
+        <fields>
+            <name>Payment_Method</name>
+            <choiceReferences>Payment_Method_Choices</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Payment Method</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>Payment_Mode</name>
+            <choiceReferences>Payment_Mode_Choices</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Payment Mode (Optional)</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <isRequired>false</isRequired>
+        </fields>
+        <fields>
+            <name>Transaction_Reference</name>
+            <dataType>String</dataType>
+            <fieldText>Transaction Reference (Optional)</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>false</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Selected_Order_Not_Found</name>
+        <label>Dealer Order Not Found</label>
+        <locationX>720</locationX>
+        <locationY>220</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Selected_Order_Not_Found_Message</name>
+            <fieldText
+      >The selected dealer order could not be found. No payment was created. Close this flow and select an existing order.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Payment_Order_Lookup_Error</name>
+        <label>Order Lookup Error</label>
+        <locationX>720</locationX>
+        <locationY>300</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Payment_Order_Lookup_Error_Message</name>
+            <fieldText
+      >The selected dealer order could not be loaded. No payment was created. Error details: {!$Flow.FaultMessage}</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Payment_Save_Error</name>
+        <label>Payment Save Error</label>
+        <locationX>720</locationX>
+        <locationY>460</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Payment_Save_Error_Message</name>
+            <fieldText
+      >The payment could not be saved. No payment record was created. Error details: {!$Flow.FaultMessage}</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Payment_Entry_Success</name>
+        <label>Payment Created</label>
+        <locationX>400</locationX>
+        <locationY>540</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Payment_Entry_Success_Message</name>
+            <fieldText
+      >Payment of {!Payment_Amount} for dealer order {!Get_Selected_Dealer_Order.Name} was created with status Pending.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <start>
+        <locationX>400</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Dealer_Order_Selection</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+</Flow>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <actionCalls>
+        <name>Deduct_Approved_Order_Inventory</name>
+        <label>Deduct Approved Order Inventory</label>
+        <locationX>176</locationX>
+        <locationY>176</locationY>
+        <actionName>OrderSphereInventoryDeduction</actionName>
+        <actionType>apex</actionType>
+        <inputParameters>
+            <name>dealerOrderIds</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+    </actionCalls>
+    <environments>Default</environments>
+    <interviewLabel
+  >OrderSphere Order Inventory Deduction {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>OrderSphere Order Inventory Deduction</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Deduct_Approved_Order_Inventory</targetReference>
+        </connector>
+        <filterFormula
+    >AND(ISPICKVAL({!$Record.Status__c}, &quot;Approved&quot;), NOT({!$Record.Inventory_Deducted__c}), ISCHANGED({!$Record.Status__c}))</filterFormula>
+        <object>Dealer_Order__c</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>

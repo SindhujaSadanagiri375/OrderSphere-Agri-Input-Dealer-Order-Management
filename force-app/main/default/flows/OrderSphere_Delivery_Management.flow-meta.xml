@@ -1,0 +1,309 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+>
+    <apiVersion>67.0</apiVersion>
+    <dynamicChoiceSets>
+        <name>Dealer_Order_Choices</name>
+        <dataType>String</dataType>
+        <displayField>Name</displayField>
+        <object>Dealer_Order__c</object>
+        <valueField>Id</valueField>
+    </dynamicChoiceSets>
+    <dynamicChoiceSets>
+        <name>Delivery_Status_Choices</name>
+        <dataType>Picklist</dataType>
+        <displayField xsi:nil="true" />
+        <object xsi:nil="true" />
+        <picklistField>Delivery_Status__c</picklistField>
+        <picklistObject>Delivery__c</picklistObject>
+    </dynamicChoiceSets>
+    <decisions>
+        <name>Check_Selected_Order</name>
+        <label>Check Selected Dealer Order</label>
+        <locationX>400</locationX>
+        <locationY>220</locationY>
+        <defaultConnector>
+            <targetReference>Selected_Order_Not_Found</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Dealer Order Not Found</defaultConnectorLabel>
+        <rules>
+            <name>Dealer_Order_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference
+        >Get_Selected_Dealer_Order.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Check_Order_Approval</targetReference>
+            </connector>
+            <label>Dealer Order Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Order_Approval</name>
+        <label>Check Order Approval</label>
+        <locationX>400</locationX>
+        <locationY>260</locationY>
+        <defaultConnector>
+            <targetReference>Order_Not_Approved</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Default Outcome</defaultConnectorLabel>
+        <rules>
+            <name>Order_Approved</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Selected_Dealer_Order.Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Approved</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Delivery_Details</targetReference>
+            </connector>
+            <label>Order Approved</label>
+        </rules>
+    </decisions>
+    <interviewLabel
+  >OrderSphere Delivery Management {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>OrderSphere Delivery Management</label>
+    <processType>Flow</processType>
+    <recordCreates>
+        <name>Create_Delivery</name>
+        <label>Create Delivery</label>
+        <locationX>400</locationX>
+        <locationY>460</locationY>
+        <connector>
+            <targetReference>Delivery_Created</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Delivery_Save_Error</targetReference>
+        </faultConnector>
+        <inputAssignments>
+            <field>Order__c</field>
+            <value>
+                <elementReference
+        >Get_Selected_Dealer_Order.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Dispatch_Date__c</field>
+            <value>
+                <elementReference>Dispatch_Date</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Expected_Date__c</field>
+            <value>
+                <elementReference>Expected_Date</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Delivery_Status__c</field>
+            <value>
+                <elementReference>Delivery_Status</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Delivery__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordLookups>
+        <name>Get_Selected_Dealer_Order</name>
+        <label>Get Selected Dealer Order</label>
+        <locationX>400</locationX>
+        <locationY>180</locationY>
+        <connector>
+            <targetReference>Check_Selected_Order</targetReference>
+        </connector>
+        <faultConnector>
+            <targetReference>Delivery_Order_Lookup_Error</targetReference>
+        </faultConnector>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>Selected_Dealer_Order</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Dealer_Order__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <screens>
+        <name>Dealer_Order_Selection</name>
+        <label>Select Dealer Order</label>
+        <locationX>400</locationX>
+        <locationY>80</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>false</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Get_Selected_Dealer_Order</targetReference>
+        </connector>
+        <fields>
+            <name>Delivery_Entry_Instructions</name>
+            <fieldText
+      >Select the OrderSphere dealer order for this delivery.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Selected_Dealer_Order</name>
+            <choiceReferences>Dealer_Order_Choices</choiceReferences>
+            <dataType>String</dataType>
+            <fieldText>Dealer Order</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Delivery_Details</name>
+        <label>Enter Delivery Details</label>
+        <locationX>400</locationX>
+        <locationY>300</locationY>
+        <allowBack>true</allowBack>
+        <allowFinish>false</allowFinish>
+        <allowPause>false</allowPause>
+        <connector>
+            <targetReference>Create_Delivery</targetReference>
+        </connector>
+        <fields>
+            <name>Selected_Order_Details</name>
+            <fieldText
+      >Dealer order: {!Get_Selected_Dealer_Order.Name}. Status: {!Get_Selected_Dealer_Order.Status__c}. Total amount: {!Get_Selected_Dealer_Order.Total_Amount__c}.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <fields>
+            <name>Dispatch_Date</name>
+            <dataType>Date</dataType>
+            <fieldText>Dispatch Date</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <fields>
+            <name>Expected_Date</name>
+            <dataType>Date</dataType>
+            <fieldText>Expected Delivery Date</fieldText>
+            <fieldType>InputField</fieldType>
+            <isRequired>true</isRequired>
+            <validationRule>
+                <errorMessage
+        >Expected delivery date cannot be earlier than the dispatch date.</errorMessage>
+                <formulaExpression
+        >{!Expected_Date} &gt;= {!Dispatch_Date}</formulaExpression>
+            </validationRule>
+        </fields>
+        <fields>
+            <name>Delivery_Status</name>
+            <choiceReferences>Delivery_Status_Choices</choiceReferences>
+            <dataType>String</dataType>
+            <defaultValue>
+                <stringValue>Pending</stringValue>
+            </defaultValue>
+            <fieldText>Delivery Status</fieldText>
+            <fieldType>DropdownBox</fieldType>
+            <isRequired>true</isRequired>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Selected_Order_Not_Found</name>
+        <label>Dealer Order Not Found</label>
+        <locationX>720</locationX>
+        <locationY>220</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Selected_Order_Not_Found_Message</name>
+            <fieldText
+      >The selected dealer order could not be found. No delivery was created. Close this flow and select an existing order.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Delivery_Order_Lookup_Error</name>
+        <label>Order Lookup Error</label>
+        <locationX>720</locationX>
+        <locationY>300</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Delivery_Order_Lookup_Error_Message</name>
+            <fieldText
+      >The selected dealer order could not be loaded. No delivery was created. Error details: {!$Flow.FaultMessage}</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Order_Not_Approved</name>
+        <label>Order Not Approved</label>
+        <locationX>720</locationX>
+        <locationY>380</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Order_Not_Approved_Message</name>
+            <fieldText>Delivery cannot be created. Please get the dealer order approved first.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Delivery_Save_Error</name>
+        <label>Delivery Save Error</label>
+        <locationX>720</locationX>
+        <locationY>460</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Delivery_Save_Error_Message</name>
+            <fieldText
+      >The delivery could not be saved. No delivery record was created. Error details: {!$Flow.FaultMessage}</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Delivery_Created</name>
+        <label>Delivery Created</label>
+        <locationX>400</locationX>
+        <locationY>540</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Delivery_Created_Message</name>
+            <fieldText
+      >Delivery for dealer order {!Get_Selected_Dealer_Order.Name} was created with status {!Delivery_Status}.</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <start>
+        <locationX>400</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Dealer_Order_Selection</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+</Flow>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow
+  xmlns="http://soap.sforce.com/2006/04/metadata"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+>
+    <apiVersion>67.0</apiVersion>
+    <environments>Default</environments>
+    <interviewLabel>OrderSphere Button Diagnostic</interviewLabel>
+    <label>OrderSphere Button Diagnostic</label>
+    <processType>Flow</processType>
+    <screens>
+        <name>Diagnostic_Screen_One</name>
+        <label>Diagnostic Screen One</label>
+        <locationX>420</locationX>
+        <locationY>140</locationY>
+        <connector>
+            <targetReference>Diagnostic_Screen_Two</targetReference>
+        </connector>
+        <fields>
+            <name>Screen_One_Message</name>
+            <fieldText>Screen 1 - Test Next Button</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <screens>
+        <name>Diagnostic_Screen_Two</name>
+        <label>Diagnostic Screen Two</label>
+        <locationX>420</locationX>
+        <locationY>300</locationY>
+        <allowFinish>true</allowFinish>
+        <fields>
+            <name>Screen_Two_Message</name>
+            <fieldText>Screen 2 - Test Finish Button</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+    <start>
+        <locationX>420</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Diagnostic_Screen_One</targetReference>
+        </connector>
+    </start>
+    <status>Draft</status>
+</Flow>

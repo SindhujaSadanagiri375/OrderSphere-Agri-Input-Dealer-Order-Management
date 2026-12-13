@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>FK_NAME</field>
+    </columns>
+    <columns>
+        <field>Inventory__c.Available_Quantity__c</field>
+    </columns>
+    <columns>
+        <field>Inventory__c.Reorder_Level__c</field>
+    </columns>
+    <filter>
+        <criteriaItems>
+            <column>Inventory__c.Available_Quantity__c</column>
+            <columnToColumn>true</columnToColumn>
+            <operator>lessThan</operator>
+            <value>Inventory__c.Reorder_Level__c</value>
+        </criteriaItems>
+    </filter>
+    <description
+  >Inventory records whose available quantity is below the existing reorder level.</description>
+    <folderName>OrderSphere_Reports</folderName>
+    <format>Summary</format>
+    <groupingsDown>
+        <field>CUST_NAME</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>Low Stock Inventory</name>
+    <reportType>CustomEntity$Inventory__c@Inventory__c.Product__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <showGrandTotal>true</showGrandTotal>
+    <showSubTotals>true</showSubTotals>
+</Report>

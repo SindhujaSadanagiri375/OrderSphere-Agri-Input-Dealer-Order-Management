@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <decisions>
+        <name>Check_Legacy_Order_Status</name>
+        <label>Check Legacy Order Status</label>
+        <locationX>176</locationX>
+        <locationY>176</locationY>
+        <defaultConnectorLabel>No Update Needed</defaultConnectorLabel>
+        <rules>
+            <name>Legacy_Order_Needs_Update</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Legacy_Order.Id</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference
+        >Get_Legacy_Order.Order_Status__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <elementReference>Mapped_Legacy_Status</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Update_Legacy_Order_Status</targetReference>
+            </connector>
+            <label>Legacy Order Needs Update</label>
+        </rules>
+    </decisions>
+    <description
+  >Synchronizes only the linked legacy order status after the canonical dealer order status changes.</description>
+    <formulas>
+        <name>Mapped_Legacy_Status</name>
+        <dataType>String</dataType>
+        <expression
+    >CASE(TEXT({!$Record.Status__c}), &quot;Draft&quot;, &quot;Draft&quot;, &quot;Submitted&quot;, &quot;Pending&quot;, &quot;Pending Approval&quot;, &quot;Pending&quot;, &quot;Approved&quot;, &quot;Confirmed&quot;, &quot;Rejected&quot;, &quot;Rejected&quot;, &quot;Processing&quot;, &quot;Processing&quot;, &quot;Dispatched&quot;, &quot;Shipped&quot;, &quot;Delivered&quot;, &quot;Delivered&quot;, &quot;Cancelled&quot;, &quot;Cancelled&quot;, TEXT({!Get_Legacy_Order.Order_Status__c}))</expression>
+    </formulas>
+    <interviewLabel
+  >OrderSphere Dealer Order Status Synchronization {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>OrderSphere Dealer Order Status Synchronization</label>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Get_Legacy_Order</name>
+        <label>Get Legacy Order</label>
+        <locationX>176</locationX>
+        <locationY>80</locationY>
+        <connector>
+            <targetReference>Check_Legacy_Order_Status</targetReference>
+        </connector>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Legacy_Order__c</elementReference>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Order__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>Update_Legacy_Order_Status</name>
+        <label>Update Legacy Order Status</label>
+        <locationX>176</locationX>
+        <locationY>272</locationY>
+        <filters>
+            <field>Id</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Legacy_Order__c</elementReference>
+            </value>
+        </filters>
+        <inputAssignments>
+            <field>Order_Status__c</field>
+            <value>
+                <elementReference>Mapped_Legacy_Status</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Order__c</object>
+    </recordUpdates>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Get_Legacy_Order</targetReference>
+        </connector>
+        <filterFormula
+    >AND(ISCHANGED({!$Record.Status__c}), NOT(ISBLANK({!$Record.Legacy_Order__c})))</filterFormula>
+        <object>Dealer_Order__c</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Draft</status>
+</Flow>
